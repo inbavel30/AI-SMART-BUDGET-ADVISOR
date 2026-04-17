@@ -1,0 +1,83 @@
+{% extends "base.html" %}
+{% block content %}
+<div class="upload-wrapper">
+    <div class="upload-card glass-panel">
+        <div class="upload-header">
+            <h2><i class="fa-solid fa-file-invoice-dollar"></i> AI Statement Analyzer</h2>
+            <p>Upload your bank statement (PDF, PNG, JPG) to automatically extract and categorize transactions using advanced OCR and NLP.</p>
+        </div>
+        
+        <form method="POST" enctype="multipart/form-data" class="upload-form" id="uploadForm">
+            <div class="file-drop-area" id="dropArea">
+                <i class="fa-solid fa-cloud-arrow-up drop-icon"></i>
+                <h3>Drag & Drop your file here</h3>
+                <p>or click to browse</p>
+                <input type="file" name="file" id="fileInput" accept=".pdf, .png, .jpg, .jpeg" class="file-input" required>
+            </div>
+            
+            <div class="selected-file" id="selectedFile" style="display: none;">
+                <p>Selected: <span id="fileName"></span></p>
+            </div>
+            
+            <button type="submit" class="btn-primary w-100 mt-4 upload-btn">
+                <i class="fa-solid fa-wand-magic-sparkles"></i> Analyze Statement
+            </button>
+        </form>
+        
+        <div class="upload-features">
+            <div class="feature"><i class="fa-solid fa-check text-success"></i> Auto-categorization</div>
+            <div class="feature"><i class="fa-solid fa-check text-success"></i> Smart extraction</div>
+            <div class="feature"><i class="fa-solid fa-check text-success"></i> PDF/Image support</div>
+        </div>
+    </div>
+</div>
+
+<script>
+    const dropArea = document.getElementById('dropArea');
+    const fileInput = document.getElementById('fileInput');
+    const selectedFile = document.getElementById('selectedFile');
+    const fileName = document.getElementById('fileName');
+
+    dropArea.addEventListener('click', () => fileInput.click());
+
+    fileInput.addEventListener('change', function() {
+        if (this.files && this.files[0]) {
+            fileName.textContent = this.files[0].name;
+            selectedFile.style.display = 'block';
+            dropArea.style.borderColor = 'var(--accent)';
+        }
+    });
+
+    ['dragenter', 'dragover', 'dragleave', 'drop'].forEach(eventName => {
+        dropArea.addEventListener(eventName, preventDefaults, false);
+    });
+
+    function preventDefaults(e) {
+        e.preventDefault();
+        e.stopPropagation();
+    }
+
+    ['dragenter', 'dragover'].forEach(eventName => {
+        dropArea.addEventListener(eventName, () => {
+            dropArea.style.background = 'rgba(0, 242, 254, 0.1)';
+        }, false);
+    });
+
+    ['dragleave', 'drop'].forEach(eventName => {
+        dropArea.addEventListener(eventName, () => {
+            dropArea.style.background = 'transparent';
+        }, false);
+    });
+
+    dropArea.addEventListener('drop', (e) => {
+        let dt = e.dataTransfer;
+        let files = dt.files;
+        fileInput.files = files;
+        if (files[0]) {
+            fileName.textContent = files[0].name;
+            selectedFile.style.display = 'block';
+            dropArea.style.borderColor = 'var(--accent)';
+        }
+    });
+</script>
+{% endblock %}

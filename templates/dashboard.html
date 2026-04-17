@@ -1,0 +1,171 @@
+{% extends "base.html" %}
+{% block content %}
+<div class="dashboard-header">
+    <h1>AI Smart Budget Advisor with Investment & Future Wealth Prediction</h1>
+    <p>Welcome back, {{ current_user.username }}! Plan your budget and predict future wealth.</p>
+</div>
+
+<div class="dashboard-grid">
+    <!-- Input Form Section -->
+    <div class="input-section glass-panel" style="grid-column: span 12; margin-bottom: 1.5rem;">
+        <h3><i class="fa-solid fa-calculator text-accent"></i> Input Financial Data</h3>
+        <p style="color: var(--text-secondary); margin-bottom: 1rem; font-size: 0.9rem;">
+            Enter your monthly income and expenses to generate personalized AI predictions and advice.
+        </p>
+        <form action="/" method="POST" class="financial-form">
+            <div class="row-inputs">
+                <div class="input-col">
+                    <label>Monthly Income (₹)</label>
+                    <input type="number" name="income" value="{{ income or '' }}" required min="0" placeholder="e.g. 50000">
+                </div>
+                <div class="input-col">
+                    <label>Financial Goal (₹) [Optional]</label>
+                    <input type="number" name="goal" value="{{ goal or '' }}" min="0" placeholder="e.g. 100000">
+                </div>
+            </div>
+            
+            <div class="row-inputs expense-grid mt-4">
+                <div class="input-col">
+                    <label>Food (₹)</label>
+                    <input type="number" name="food" value="{{ category_totals['Food'] or '' }}" required min="0">
+                </div>
+                <div class="input-col">
+                    <label>Grocery (₹)</label>
+                    <input type="number" name="grocery" value="{{ category_totals['Grocery'] or '' }}" required min="0">
+                </div>
+                <div class="input-col">
+                    <label>Rent (₹)</label>
+                    <input type="number" name="rent" value="{{ category_totals['Rent'] or '' }}" required min="0">
+                </div>
+                <div class="input-col">
+                    <label>Travel (₹)</label>
+                    <input type="number" name="travel" value="{{ category_totals['Travel'] or '' }}" required min="0">
+                </div>
+                <div class="input-col">
+                    <label>Medicine (₹)</label>
+                    <input type="number" name="medicine" value="{{ category_totals['Medicine'] or '' }}" required min="0">
+                </div>
+                <div class="input-col">
+                    <label>Entertainment (₹)</label>
+                    <input type="number" name="entertainment" value="{{ category_totals['Entertainment'] or '' }}" required min="0">
+                </div>
+            </div>
+            
+            <button type="submit" class="btn-primary" style="margin-top: 1.5rem;"><i class="fa-solid fa-wand-magic-sparkles"></i> Predict & Analyze</button>
+        </form>
+    </div>
+
+    {% if did_predict %}
+    <!-- Summary Cards -->
+    <div class="summary-cards" style="grid-column: span 12;">
+        <div class="card glass-panel">
+            <div class="card-icon income-icon"><i class="fa-solid fa-wallet"></i></div>
+            <div class="card-info">
+                <p>Monthly Income</p>
+                <h3>₹{{ "{:,.2f}".format(income) }}</h3>
+            </div>
+        </div>
+        <div class="card glass-panel">
+            <div class="card-icon expense-icon"><i class="fa-solid fa-money-bill-transfer"></i></div>
+            <div class="card-info">
+                <p>Total Expenses</p>
+                <h3>₹{{ "{:,.2f}".format(expense) }}</h3>
+            </div>
+        </div>
+        <div class="card glass-panel ml-card">
+            <div class="card-icon ml-icon"><i class="fa-solid fa-brain"></i></div>
+            <div class="card-info">
+                <p>AI Predicted Savings</p>
+                <h3>₹{{ "{:,.2f}".format(predicted_savings) }}</h3>
+            </div>
+        </div>
+    </div>
+
+    <!-- Smart Insights & Badges -->
+    <div class="insights-section glass-panel" style="grid-column: span 6;">
+        <h3><i class="fa-solid fa-lightbulb" style="color: var(--accent);"></i> Smart Advice Engine</h3>
+        <div class="profile-badges">
+            <span class="badge risk-{{ risk|lower }}">Risk: {{ risk }}</span>
+            <span class="badge profile-{{ profile|lower }}">Profile: {{ profile }}</span>
+        </div>
+        <ul class="advice-list">
+            {% for tip in advice %}
+                <li>{{ tip }}</li>
+            {% endfor %}
+        </ul>
+    </div>
+
+    <!-- Future Wealth Prediction -->
+    <div class="wealth-section glass-panel" style="grid-column: span 6;">
+        <h3><i class="fa-solid fa-chart-line text-success"></i> Future Wealth Prediction</h3>
+        {% if investment %}
+        <p style="color: var(--text-secondary); margin-bottom: 1rem;">Based on AI predictions, we recommend investing 60-70% of your savings into a compound growth equity/index plan (~12% annual return).</p>
+        
+        <div class="investment-recommendation mb-3">
+            <div class="inv-box">
+                <p class="text-sm">Recommend Monthly SIP</p>
+                <h2 class="text-accent">₹{{ "{:,.0f}".format(investment.recommended_investment) }}</h2>
+            </div>
+        </div>
+
+        <div class="future-values">
+            <div class="fv-box">
+                <p>5-Year Value</p>
+                <h4>₹{{ "{:,.0f}".format(investment.fv_5_years) }}</h4>
+            </div>
+            <div class="fv-box">
+                <p>10-Year Value</p>
+                <h4>₹{{ "{:,.0f}".format(investment.fv_10_years) }}</h4>
+            </div>
+            {% if goal and goal > 0 and goal_days > 0 %}
+            <div class="fv-box" style="border: 1px solid var(--accent);">
+                <p>Days to Achieve Goal (₹{{ "{:,.0f}".format(goal) }})</p>
+                <h4 style="color: var(--accent);">{{ goal_days }} Days</h4>
+            </div>
+            {% endif %}
+        </div>
+        {% else %}
+        <p>No investment data could be generated based on your inputs.</p>
+        {% endif %}
+    </div>
+
+    <!-- Charts Section -->
+    <div class="charts-section glass-panel" style="grid-column: span 4;">
+        <h3>Expense Distribution</h3>
+        <div class="chart-container">
+            <canvas id="expenseChart"></canvas>
+        </div>
+    </div>
+    
+    <div class="charts-section glass-panel" style="grid-column: span 4;">
+        <h3>Overview Analysis</h3>
+        <div class="chart-container">
+            <canvas id="mainChart"></canvas>
+        </div>
+    </div>
+
+    <div class="charts-section glass-panel" style="grid-column: span 4;">
+        <h3>Wealth Growth Projection</h3>
+        <div class="chart-container">
+            <canvas id="growthChart"></canvas>
+        </div>
+    </div>
+
+    <!-- Pass data to JS -->
+    <script>
+        const chartData = {
+            income: {{ income }},
+            expense: {{ expense }},
+            predicted: {{ predicted_savings }},
+            categories: {{ category_totals | tojson | safe }},
+            investment: {
+                monthly: {{ investment.recommended_investment if investment else 0 }},
+                y5: {{ investment.fv_5_years if investment else 0 }},
+                y10: {{ investment.fv_10_years if investment else 0 }}
+            }
+        };
+    </script>
+    <script src="{{ url_for('static', filename='script.js') }}"></script>
+    {% endif %}
+</div>
+{% endblock %}
